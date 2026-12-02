@@ -41,7 +41,7 @@ app.use('/api/analyze', async (req, res, next) => {
     await connectDB();
     next();
   } catch (error) {
-    console.error('❌ Database connection error:', error.message);
+    console.error(' Database connection error:', error.message);
     res.status(500).json({ error: 'Database connection failed.' });
   }
 }, analyzeRoute);
