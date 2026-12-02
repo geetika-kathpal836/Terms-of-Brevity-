@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "TermsOfBrevity",
+  "version": "1.0.0",
+  "description": "AI-powered legal policy auditor and fairness scorer",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://localhost:5000/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_title": "Open TermsOfBrevity"
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
