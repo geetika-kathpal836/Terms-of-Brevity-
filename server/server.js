@@ -55,7 +55,7 @@ if (!process.env.VERCEL) {
       });
     })
     .catch((error) => {
-      console.error('❌ Startup error:', error.message);
+      console.error('Startup error:', error.message);
       process.exit(1);
     });
 }
