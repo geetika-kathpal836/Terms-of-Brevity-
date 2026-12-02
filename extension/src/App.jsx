@@ -67,7 +67,7 @@ export default function App() {
         }
       }
 
-      const response = await fetch('http://localhost:5000/api/analyze', {
+      const response = await fetch('https://server-one-tau-59.vercel.app/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
