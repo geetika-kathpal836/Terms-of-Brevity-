@@ -1,6 +1,11 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
-const MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.5-flash'];
+const MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite'
+];
 
 /**
  * Sends policy text to Gemini and gets back structured JSON analysis
@@ -79,11 +84,17 @@ Rules:
 
   for (const model of MODELS) {
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: prompt,
-        config
-      });
+      const isLite = model.includes('lite');
+
+const response = await ai.models.generateContent({
+  model: model,
+  contents: prompt,
+  config: {
+    responseMimeType: 'application/json',
+    responseSchema: analysisSchema,
+    ...(!isLite && { thinkingConfig: { thinkingBudget: 0 } })
+  }
+});
 
       return JSON.parse(response.text);
     } catch (error) {
