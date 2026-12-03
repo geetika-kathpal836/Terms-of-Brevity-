@@ -18,8 +18,7 @@ export async function analyzeLegalText(documentText) {
 
   const ai = new GoogleGenAI({ apiKey });
 
-  // Trim to 15,000 chars so Gemini processes in 2-4 seconds instead of 30+
- // Preserve both the opening clauses and the bottom dispute/arbitration clauses
+  // Preserve both the opening clauses and the bottom dispute/arbitration clauses
   let processedText = documentText;
   if (documentText.length > 24000) {
     const head = documentText.slice(0, 12000);
@@ -32,8 +31,7 @@ export async function analyzeLegalText(documentText) {
 ${processedText}
 ---`;
 
-  const config = {
-    thinkingConfig: { thinkingBudget: 0 },
+  const baseConfig = {
     systemInstruction: `You are an expert consumer-rights legal auditor.
 Evaluate the agreement on a scale of 0-100 (100 = completely consumer-friendly, 0 = predatory).
 Return the top 5 most important consumer risks categorized into:
@@ -86,21 +84,25 @@ Rules:
     try {
       const isLite = model.includes('lite');
 
-const response = await ai.models.generateContent({
-  model: model,
-  contents: prompt,
-  config: {
-    responseMimeType: 'application/json',
-    responseSchema: analysisSchema,
-    ...(!isLite && { thinkingConfig: { thinkingBudget: 0 } })
-  }
-});
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          ...baseConfig,
+          ...(!isLite && { thinkingConfig: { thinkingBudget: 0 } })
+        }
+      });
 
       return JSON.parse(response.text);
     } catch (error) {
       lastError = error;
-      if (error.message?.includes('503') || error.message?.includes('UNAVAILABLE')) {
-        console.warn(`⚠️ ${model} overloaded (503). Trying next model...`);
+      if (
+        error.message?.includes('503') ||
+        error.message?.includes('UNAVAILABLE') ||
+        error.message?.includes('400') ||
+        error.message?.includes('INVALID_ARGUMENT')
+      ) {
+        console.warn(`⚠️ ${model} failed (${error.message}). Trying next model...`);
         continue;
       }
       throw new Error(`AI Analysis failed: ${error.message}`);
